@@ -1,0 +1,5 @@
+# Allow access to all admin files for development
+# Remove this file in production for security
+
+# Prevent directory listing
+Options -Indexes
