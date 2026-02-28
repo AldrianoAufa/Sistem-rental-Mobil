@@ -10,6 +10,7 @@ if (isset($_SESSION['user_id'])) {
 require '../config/database.php';
 
 $message = '';
+$message_type = 'error';
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $database = new Database();
@@ -29,41 +30,37 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $user = $result->fetch_assoc();
 
         if ($user) {
-            // Cek status akun
             if ($user['status'] == 'pending') {
                 $message = 'Akun Anda sedang menunggu persetujuan admin. Silakan coba lagi nanti.';
             } elseif ($user['status'] == 'rejected') {
                 $message = 'Akun Anda telah ditolak oleh admin. Silakan hubungi admin untuk informasi lebih lanjut.';
             } else {
-                // Verifikasi password
                 if (password_verify($password, $user['password_hash'])) {
-                    // Set session variables
                     $_SESSION['user_id'] = $user['user_id'];
                     $_SESSION['email'] = $user['email'];
                     $_SESSION['role_id'] = $user['role_id'];
 
-                    // Redirect based on role_id
                     switch ($user['role_id']) {
-                        case 4: // Admin
+                        case 4:
                             header('Location: ../admin/admin.php');
                             break;
-                        case 2: // Vendor
+                        case 2:
                             header('Location: ../vendor/vendor_dashboard.php');
                             break;
-                        case 3: // Driver
+                        case 3:
                             header('Location: ../driver/driver_dashboard.php');
                             break;
-                        default: // Customer (1) or others
+                        default:
                             header('Location: ../user/dashboard.php');
                             break;
                     }
                     exit();
                 } else {
-                    $message = 'Password salah.';
+                    $message = 'Password salah. Silakan coba lagi.';
                 }
             }
         } else {
-            $message = 'Email tidak ditemukan.';
+            $message = 'Akun dengan email ini tidak ditemukan.';
         }
     }
 }
@@ -71,35 +68,90 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 include '../includes/header.php';
 ?>
 
-<div class="container mx-auto px-4 py-12">
-    <div class="max-w-md mx-auto card card-body">
-        <h2 class="text-3xl font-bold text-center brand-text mb-8">Login ke Akun Anda</h2>
+<div style="min-height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center; padding: 2rem 1rem; position: relative; overflow: hidden;">
+    <!-- Background decorative elements -->
+    <div style="position: absolute; top: -100px; left: -100px; width: 400px; height: 400px; background: radial-gradient(circle, rgba(245,158,11,0.06) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
+    <div style="position: absolute; bottom: -100px; right: -100px; width: 500px; height: 500px; background: radial-gradient(circle, rgba(99,102,241,0.05) 0%, transparent 70%); border-radius: 50%; pointer-events: none;"></div>
 
-        <?php if (!empty($message)): ?>
-            <div class="bg-red-900/50 border border-red-700 text-red-300 px-4 py-3 rounded-lg mb-6 text-center">
-                <p><?php echo $message; ?></p>
-            </div>
-        <?php endif; ?>
+    <div style="width: 100%; max-width: 420px; position: relative; z-index: 1;" class="animate-fade-up">
+        <!-- Logo/Brand -->
+        <div style="text-align: center; margin-bottom: 2rem;">
+            <a href="/web-rental/public/index.php" class="brand-text" style="font-size: 1.75rem; text-decoration: none; display: block; margin-bottom: 0.5rem;">
+                RENT-ALDRIANO
+            </a>
+            <p style="color: #64748B; font-size: 0.875rem;">Masuk ke akun Anda untuk melanjutkan</p>
+        </div>
 
-        <form action="login.php" method="POST">
-            <div class="mb-6">
-                <label for="email" class="block text-sm font-medium text-gray-300 mb-2">Alamat Email</label>
-                <input type="email" id="email" name="email" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent text-white" required>
-            </div>
-            <div class="mb-6">
-                <label for="password" class="block text-sm font-medium text-gray-300 mb-2">Password</label>
-                <input type="password" id="password" name="password" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-yellow-400 focus:border-transparent text-white" required>
-            </div>
-            <div>
-                <button type="submit" class="w-full bg-yellow-500 hover:bg-yellow-600 text-gray-900 font-bold py-3 px-4 rounded-lg transition-all duration-300 shadow-md hover:shadow-lg">
-                    Login
+        <!-- Card -->
+        <div style="background: linear-gradient(145deg, #1E293B, #1a2540); border: 1px solid rgba(255,255,255,0.07); border-radius: 20px; padding: 2.5rem; box-shadow: 0 25px 50px rgba(0,0,0,0.4);">
+            
+            <?php if (!empty($message)): ?>
+                <div style="background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.25); color: #FCA5A5; padding: 0.875rem 1.125rem; border-radius: 10px; font-size: 0.875rem; display: flex; align-items: center; gap: 0.625rem; margin-bottom: 1.5rem;">
+                    <i class="fas fa-exclamation-circle" style="color: #F87171; flex-shrink: 0;"></i>
+                    <?php echo htmlspecialchars($message); ?>
+                </div>
+            <?php endif; ?>
+
+            <form action="login.php" method="POST">
+                <!-- Email -->
+                <div style="margin-bottom: 1.25rem;">
+                    <label class="form-label">Alamat Email</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-envelope" style="position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: #475569; font-size: 0.875rem;"></i>
+                        <input type="email" id="email" name="email" class="form-input" placeholder="nama@email.com" style="padding-left: 2.5rem;" required>
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div style="margin-bottom: 1.75rem;">
+                    <label class="form-label">Password</label>
+                    <div style="position: relative;">
+                        <i class="fas fa-lock" style="position: absolute; left: 0.875rem; top: 50%; transform: translateY(-50%); color: #475569; font-size: 0.875rem;"></i>
+                        <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" style="padding-left: 2.5rem; padding-right: 2.75rem;" required>
+                        <button type="button" onclick="togglePassword('password', this)" style="position: absolute; right: 0.875rem; top: 50%; transform: translateY(-50%); background: none; border: none; color: #475569; cursor: pointer; font-size: 0.875rem; padding: 0; line-height: 1;">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 0.875rem; font-size: 0.9375rem; border-radius: 10px;">
+                    <i class="fas fa-sign-in-alt"></i>
+                    Masuk Sekarang
                 </button>
+            </form>
+
+            <!-- Divider -->
+            <div style="display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0;">
+                <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.07);"></div>
+                <span style="color: #475569; font-size: 0.75rem;">Belum punya akun?</span>
+                <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.07);"></div>
             </div>
-        </form>
-        <p class="text-center mt-6 text-gray-300">
-            Belum punya akun? <a href="register.php" class="font-medium text-yellow-400 hover:text-yellow-300">Daftar di sini</a>
+
+            <a href="register.php" class="btn-outline" style="width: 100%; justify-content: center; padding: 0.75rem; border-radius: 10px; text-decoration: none; font-size: 0.9rem;">
+                <i class="fas fa-user-plus"></i>
+                Buat Akun Baru
+            </a>
+        </div>
+
+        <p style="text-align: center; margin-top: 1.5rem; color: #374151; font-size: 0.75rem;">
+            Dengan login, Anda menyetujui <a href="#" style="color: #F59E0B; text-decoration: none;">Syarat & Ketentuan</a> kami.
         </p>
     </div>
 </div>
+
+<script>
+function togglePassword(inputId, btn) {
+    const input = document.getElementById(inputId);
+    const icon = btn.querySelector('i');
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.className = 'fas fa-eye-slash';
+    } else {
+        input.type = 'password';
+        icon.className = 'fas fa-eye';
+    }
+}
+</script>
 
 <?php include '../includes/footer.php'; ?>
